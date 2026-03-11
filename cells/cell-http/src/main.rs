@@ -21,7 +21,7 @@
 use std::sync::Arc;
 use std::sync::OnceLock;
 
-use dodeca_cell_runtime::{ConnectionHandle, run_cell};
+use dodeca_cell_runtime::{ShmConnectionHandle, run_cell};
 
 use cell_host_proto::HostServiceClient;
 use cell_http_proto::TcpTunnelDispatcher;
@@ -33,16 +33,16 @@ mod vite;
 /// Trait for router context - allows lazy initialization
 pub trait RouterContext: Send + Sync + 'static {
     fn host_client(&self) -> HostServiceClient;
-    fn handle(&self) -> &ConnectionHandle;
+    fn handle(&self) -> &ShmConnectionHandle;
 }
 
 /// Lazy context that wraps `OnceLock<ConnectionHandle>`
 struct LazyRouterContext {
-    handle_cell: Arc<OnceLock<ConnectionHandle>>,
+    handle_cell: Arc<OnceLock<ShmConnectionHandle>>,
 }
 
 impl LazyRouterContext {
-    fn get_handle(&self) -> &ConnectionHandle {
+    fn get_handle(&self) -> &ShmConnectionHandle {
         self.handle_cell.get().expect("handle not initialized")
     }
 }
@@ -51,7 +51,7 @@ impl RouterContext for LazyRouterContext {
     fn host_client(&self) -> HostServiceClient {
         HostServiceClient::new(self.get_handle().clone())
     }
-    fn handle(&self) -> &ConnectionHandle {
+    fn handle(&self) -> &ShmConnectionHandle {
         self.get_handle()
     }
 }

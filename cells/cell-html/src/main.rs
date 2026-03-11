@@ -20,20 +20,20 @@ use cell_html_proto::{
     CodeExecutionMetadata, DiffResult, HtmlDiffResult, HtmlHostClient, HtmlProcessInput,
     HtmlProcessResult, HtmlProcessor, HtmlProcessorDispatcher, HtmlResult, Injection,
 };
-use dodeca_cell_runtime::{ConnectionHandle, run_cell};
+use dodeca_cell_runtime::{ShmConnectionHandle, run_cell};
 
 /// HTML processor implementation
 #[derive(Clone)]
 pub struct HtmlProcessorImpl {
-    handle_cell: std::sync::Arc<std::sync::OnceLock<ConnectionHandle>>,
+    handle_cell: std::sync::Arc<std::sync::OnceLock<ShmConnectionHandle>>,
 }
 
 impl HtmlProcessorImpl {
-    fn new(handle_cell: std::sync::Arc<std::sync::OnceLock<ConnectionHandle>>) -> Self {
+    fn new(handle_cell: std::sync::Arc<std::sync::OnceLock<ShmConnectionHandle>>) -> Self {
         Self { handle_cell }
     }
 
-    fn handle(&self) -> &ConnectionHandle {
+    fn handle(&self) -> &ShmConnectionHandle {
         self.handle_cell.get().expect("handle not initialized yet")
     }
 

@@ -10,7 +10,7 @@ use cell_gingembre_proto::{
 use cell_host_proto::{
     CallFunctionResult, HostServiceClient, KeysAtResult, LoadTemplateResult, ResolveDataResult,
 };
-use dodeca_cell_runtime::{ConnectionHandle, run_cell};
+use dodeca_cell_runtime::{ShmConnectionHandle, run_cell};
 use facet_value::DestructuredRef;
 use futures::future::BoxFuture;
 use gingembre::{Context, DataPath, DataResolver, Engine, TemplateLoader, Value};
@@ -137,15 +137,15 @@ fn make_rpc_function(
 /// Template renderer implementation
 #[derive(Clone)]
 pub struct TemplateRendererImpl {
-    handle_cell: std::sync::Arc<std::sync::OnceLock<ConnectionHandle>>,
+    handle_cell: std::sync::Arc<std::sync::OnceLock<ShmConnectionHandle>>,
 }
 
 impl TemplateRendererImpl {
-    pub fn new(handle_cell: std::sync::Arc<std::sync::OnceLock<ConnectionHandle>>) -> Self {
+    pub fn new(handle_cell: std::sync::Arc<std::sync::OnceLock<ShmConnectionHandle>>) -> Self {
         Self { handle_cell }
     }
 
-    fn handle(&self) -> &ConnectionHandle {
+    fn handle(&self) -> &ShmConnectionHandle {
         self.handle_cell.get().expect("handle not initialized yet")
     }
 

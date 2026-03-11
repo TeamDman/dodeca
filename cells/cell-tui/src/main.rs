@@ -24,7 +24,7 @@ use ratatui::{
 };
 use tokio::sync::mpsc;
 
-use dodeca_cell_runtime::{ConnectionHandle, run_cell};
+use dodeca_cell_runtime::{ShmConnectionHandle, run_cell};
 
 use cell_host_proto::{HostServiceClient, ServerCommand};
 use cell_tui_proto::{
@@ -609,7 +609,7 @@ fn main() {
 }
 
 async fn run_tui_loop(
-    handle: Arc<OnceLock<ConnectionHandle>>,
+    handle: Arc<OnceLock<ShmConnectionHandle>>,
     mut progress_rx: mpsc::UnboundedReceiver<BuildProgress>,
     mut events_rx: mpsc::UnboundedReceiver<LogEvent>,
     mut status_rx: mpsc::UnboundedReceiver<ServerStatus>,
@@ -622,7 +622,7 @@ async fn run_tui_loop(
 }
 
 async fn run_tui_loop_inner(
-    handle: Arc<OnceLock<ConnectionHandle>>,
+    handle: Arc<OnceLock<ShmConnectionHandle>>,
     progress_rx: &mut mpsc::UnboundedReceiver<BuildProgress>,
     events_rx: &mut mpsc::UnboundedReceiver<LogEvent>,
     status_rx: &mut mpsc::UnboundedReceiver<ServerStatus>,

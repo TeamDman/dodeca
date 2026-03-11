@@ -6816,6 +6816,7 @@ dependencies = [
  "roam-stream",
  "roam-wire",
  "shm-primitives",
+ "static_assertions",
  "tokio",
  "tracing",
  "ur-taking-me-with-you",

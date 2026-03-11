@@ -13,7 +13,7 @@ pub use roam::session::diagnostic::{
     DiagnosticState, dump_all_diagnostics, register_diagnostic_state,
 };
 pub use roam::session::{ConnectionHandle, RoutedDispatcher, ServiceDispatcher};
-pub use roam_shm::driver::{establish_guest, establish_guest_with_diagnostics};
+pub use roam_shm::driver::{establish_guest, establish_guest_with_diagnostics, ShmConnectionHandle};
 pub use roam_shm::guest::ShmGuest;
 pub use roam_shm::spawn::SpawnArgs;
 pub use roam_shm::transport::ShmGuestTransport;
@@ -144,7 +144,7 @@ macro_rules! run_cell {
 
             // Let user code create the dispatcher with access to handle
             // We use an Arc<OnceLock> pattern
-            let handle_cell: std::sync::Arc<std::sync::OnceLock<ConnectionHandle>> =
+            let handle_cell: std::sync::Arc<std::sync::OnceLock<$crate::ShmConnectionHandle>> =
                 std::sync::Arc::new(std::sync::OnceLock::new());
 
             let $handle = handle_cell.clone();
@@ -174,7 +174,7 @@ macro_rules! run_cell {
             $crate::cell_debug!("[cell] diagnostic state registered");
 
             $crate::cell_debug!("[cell] calling establish_guest_with_diagnostics");
-            let (handle, _incoming, driver) = establish_guest_with_diagnostics(
+            let (handle, driver) = establish_guest_with_diagnostics(
                 transport,
                 combined_dispatcher,
                 Some(diagnostic_state),
